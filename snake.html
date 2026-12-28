@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>لعبة الدودة</title>
+<style>
+body{margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center;touch-action:none;user-select:none}
+canvas{width:min(94vw,55vh);height:min(94vw,55vh);background:#000;border:2px solid #4c4}
+#pad{display:grid;grid-template-columns:repeat(3,80px);gap:8px;justify-content:center;direction:ltr;margin-top:10px}
+button{font-size:28px;height:62px;border:0;border-radius:12px;background:#333;color:#fff}
+</style></head><body>
+<h3 id="info" aria-live="polite">النقاط: 0</h3>
+<canvas id="c" width="400" height="400"></canvas>
+<div id="pad">
+<span></span><button data-d="0,-1">▲</button><span></span>
+<button data-d="-1,0">◀</button><button id="again">↻</button><button data-d="1,0">▶</button>
+<span></span><button data-d="0,1">▼</button><span></span>
+</div>
+<script>
+const N=20,g=document.getElementById('c').getContext('2d'),info=document.getElementById('info');
+let snake,dir,next,food,score,timer;
+function newFood(){do{food=[Math.random()*N|0,Math.random()*N|0]}while(snake.some(p=>p[0]==food[0]&&p[1]==food[1]))}
+function start(){clearInterval(timer);snake=[[10,10],[9,10],[8,10]];dir=next=[1,0];score=0;info.textContent='النقاط: 0';newFood();draw();timer=setInterval(step,200)}
+function step(){
+dir=next;const h=[snake[0][0]+dir[0],snake[0][1]+dir[1]];
+const eat=h[0]==food[0]&&h[1]==food[1];
+if(!eat)snake.pop();
+if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||snake.some(p=>p[0]==h[0]&&p[1]==h[1])){clearInterval(timer);info.textContent='انتهت اللعبة! النقاط: '+score+' (اضغط ↻)';return}
+snake.unshift(h);
+if(eat){score++;info.textContent='النقاط: '+score;newFood()}
+draw()}
+function draw(){g.clearRect(0,0,400,400);g.fillStyle='#e44';g.fillRect(food[0]*20+2,food[1]*20+2,16,16);g.fillStyle='#4c4';snake.forEach(p=>g.fillRect(p[0]*20+1,p[1]*20+1,18,18))}
+function turn(x,y){if(x+dir[0]||y+dir[1])next=[x,y]}
+document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('pointerdown',()=>turn(...b.dataset.d.split(',').map(Number))));
+document.getElementById('again').onclick=start;
+addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k)turn(...k)});
+start();
+</script></body></html>
